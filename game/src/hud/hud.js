@@ -1,7 +1,7 @@
 // Draws every frame's overlay: tapes, panel, chart, mission card, the arrow
 // to the next objective and the centre messages.
 
-import { drawSpeedTape, drawAltitudeTape, drawHeadingTape, drawPitchLadder } from './flight-tapes.js';
+import { drawSpeedTape, drawAltitudeTape, drawHeadingTape, drawPitchLadder, drawWind } from './flight-tapes.js';
 import { drawInstrumentPanel } from './instrument-panel.js';
 import { Minimap } from './minimap.js';
 import { clock } from './units.js';
@@ -125,6 +125,7 @@ export class Hud {
     drawSpeedTape(g, plane, 120, midY);
     drawAltitudeTape(g, plane, this.w - 120, midY, ground);
     drawHeadingTape(g, plane, this.w / 2, 34);
+    drawWind(g, plane, state.wind, this.w / 2, 80);
     drawInstrumentPanel(g, plane, this.w, this.h);
     this.minimap.draw(g, this.w - 158, 32, plane, mission);
     this.drawCard(g, mission, 18, 18);

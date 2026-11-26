@@ -47,7 +47,7 @@ function tape(g, x, y, h, value, step, label, unit, left) {
 }
 
 export function drawSpeedTape(g, plane, x, y) {
-  tape(g, x, y, 230, toKnots(plane.speed), 10, 'AIRSPEED', 'KT', true);
+  tape(g, x, y, 230, toKnots(plane.airspeed || plane.speed), 10, 'AIRSPEED', 'KT', true);
 }
 
 export function drawAltitudeTape(g, plane, x, y, ground) {
@@ -96,6 +96,30 @@ export function drawHeadingTape(g, plane, cx, y) {
   g.fillText(`${pad3(heading)}°`, cx, y + 34);
   g.font = '11px "Trebuchet MS", sans-serif';
   g.fillText('HEADING', cx, y - 22);
+}
+
+// Wind box under the heading tape: an arrow showing where the wind blows relative to the nose.
+export function drawWind(g, plane, wind, cx, y) {
+  if (!wind) return;
+  g.save();
+  g.fillStyle = 'rgba(4,14,8,0.6)';
+  g.fillRect(cx - 80, y, 160, 26);
+  g.translate(cx - 62, y + 13);
+  g.rotate(((wind.from + 180 - plane.headingDeg) * Math.PI) / 180);
+  g.strokeStyle = wind.kt > 14 ? '#ffb46a' : INK;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(0, 8);
+  g.lineTo(0, -8);
+  g.moveTo(-4, -3);
+  g.lineTo(0, -8);
+  g.lineTo(4, -3);
+  g.stroke();
+  g.restore();
+  g.fillStyle = wind.kt > 14 ? '#ffb46a' : INK;
+  g.font = 'bold 12px "Trebuchet MS", sans-serif';
+  g.textAlign = 'left';
+  g.fillText(`WIND ${String(Math.round(wind.from)).padStart(3, '0')}° ${Math.round(wind.kt)} KT${wind.gust > 4 ? ` G${Math.round(wind.kt + wind.gust)}` : ''}`, cx - 46, y + 18);
 }
 
 export function drawPitchLadder(g, plane, cx, cy, scale) {

@@ -68,6 +68,25 @@ export const SHOTS = {
     game.hud.flash('SHORT FINAL', 'Gannet Strip 30 · full flap · 66 kt', '#ffcf7a', 30);
   },
 
+  // Cockpit view at dusk in the squall: crabbing into a gusty crosswind onto lit Gannet 30.
+  storm(game) {
+    game.startMission('storm');
+    const s = AIRSTRIPS[1];
+    const f = s.forward;
+    const d = s.length / 2 + 230;
+    game.plane.placeInAir(s.x - f.x * d + 4, s.elevation + 21, s.z - f.z * d - 3, s.heading + 8, 35, -1, 3);
+    game.plane.flaps = 1;
+    game.plane.throttle = 0.32;
+    game.plane.rpm = 0.34;
+    game.plane.fuel = 19;
+    game.mission.elapsed = 497;
+    game.rig.mode = 'cockpit';
+    game.rig.snap(game.plane);
+    game.weather.update(1.3);
+    settle(game, 0.5, { pitch: 0.06, roll: 0, yaw: 0 });
+    game.hud.flash('SHORT FINAL · CROSSWIND', 'Gannet 30 · crab right, kick straight at the flare', '#ffcf7a', 30);
+  },
+
   // A crate swinging under its chute over the Corrie Bothy smoke marker.
   drop(game) {
     game.startMission('drop');

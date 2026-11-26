@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { Heightfield } from './world/heightfield.js';
 import { buildTerrain, buildSea, buildForests } from './world/terrain-mesh.js';
 import { buildSkyDome, buildClouds, addLights } from './world/sky.js';
-import { buildAirfields, updateSlopeLights } from './world/airfields.js';
+import { buildAirfields, updateSlopeLights, setLampGlow } from './world/airfields.js';
 import { RingCourse, buildDropMarkers } from './world/rings.js';
 import { buildPlane, animatePlane } from './aircraft/plane-model.js';
 import { Plane } from './aircraft/flight-model.js';
@@ -21,8 +21,10 @@ import { RingRun } from './missions/ring-run.js';
 import { MailRun } from './missions/mail-run.js';
 import { SupplyDrop } from './missions/supply-drop.js';
 import { FreeFlight } from './missions/free-flight.js';
+import { StormMedevac } from './missions/storm-medevac.js';
+import { Weather } from './world/weather.js';
 
-const MISSION_TYPES = { rings: RingRun, mail: MailRun, drop: SupplyDrop, free: FreeFlight };
+const MISSION_TYPES = { rings: RingRun, mail: MailRun, drop: SupplyDrop, free: FreeFlight, storm: StormMedevac };
 const STEP = 1 / 120;
 
 export class Game {
@@ -34,8 +36,10 @@ export class Game {
     this.camera = new THREE.PerspectiveCamera(64, 16 / 9, 0.5, 40000);
 
     this.heightfield = new Heightfield();
-    this.scene.add(buildSkyDome(), buildSea(), buildTerrain(this.heightfield), buildForests(this.heightfield), buildClouds());
-    addLights(this.scene);
+    this.clouds = buildClouds();
+    this.scene.add(buildSkyDome(), buildSea(), buildTerrain(this.heightfield), buildForests(this.heightfield), this.clouds);
+    this.lights = addLights(this.scene);
+    this.weather = new Weather(this.scene, this.lights, null, this.clouds);
     const fields = buildAirfields(this.heightfield);
     this.scene.add(fields.group);
     this.slopeLights = fields.lights;
@@ -86,6 +90,8 @@ export class Game {
     this.plane = new Plane();
     this.missionKey = key;
     this.mission = new MISSION_TYPES[key](this);
+    this.weather.apply(this.mission.weather ?? 'clear');
+    setLampGlow(this.mission.weather === 'storm' ? 0.95 : 0.22);
     this.mission.start();
     this.drops.group.visible = key === 'drop';
     this.model.visible = true;
@@ -155,7 +161,7 @@ export class Game {
     const h = dt / steps;
     while (steps-- > 0) {
       const ground = this.heightfield.surfaceAt(p.pos.x, p.pos.z);
-      const ev = p.step(h, input, ground);
+      const ev = p.step(h, input, ground, this.weather.wind);
       if (!p.onGround) this.airTime += h;
       if (ev && ev.event === 'touchdown') {
         if (this.airTime > 0.8) this.touchdown(ev);
@@ -219,6 +225,7 @@ export class Game {
     }
     this.controls.endFrame();
     this.particles.update(dt);
+    this.weather.update(dt);
     this.syncView(dt);
   }
 
@@ -232,6 +239,7 @@ export class Game {
     animatePlane(this.model, p, this.time);
     this.model.visible = this.rig.mode === 'chase' || this.state === 'title';
     this.rig.update(p, dt, this.heightfield);
+    this.weather.follow(this.camera);
     this.audio.update(p, this.state === 'flying');
   }
 
@@ -257,6 +265,7 @@ export class Game {
       mission: this.mission,
       ground: this.heightfield.surfaceAt(this.plane.pos.x, this.plane.pos.z),
       cockpit: this.rig.mode === 'cockpit',
+      wind: this.weather.report(),
     });
   }
 }

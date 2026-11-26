@@ -15,6 +15,10 @@ Kestrel, a cream-and-red high-wing bush plane. Static files, three.js vendored, 
 2. **Gannet Mail** — carry the post over the ridge and stop on Gannet Strip. Fuel for one try.
 3. **Ridge Supply** — drop three crates on hill huts (Space), low and slow over the smoke, then fly home.
 4. **Sunset Patrol** — free flight with scored landings at either strip.
+5. **Squall Medevac** — dusk, rain and a gusting crosswind; land the doctor at Gannet before the squall closes it.
+
+Wind is part of the flight model: the wing flies in the moving air, so a crosswind makes you crab,
+and the HUD shows wind direction, speed and gusts.
 
 ## Flying
 

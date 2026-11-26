@@ -5,6 +5,7 @@ const MISSIONS = [
   { key: 'mail', n: 2, name: 'Gannet Mail', text: 'Take the island post over the ridge to Gannet Strip and stop on its runway. Fuel for one try.' },
   { key: 'drop', n: 3, name: 'Ridge Supply', text: 'Three crates, three hill huts. Fly low and slow over the smoke, drop with Space, then come home.' },
   { key: 'free', n: 4, name: 'Sunset Patrol', text: 'Full tank, no clock. Fly the isles and practise landings at either strip.' },
+  { key: 'storm', n: 5, name: 'Squall Medevac', text: 'Dusk, rain and a gusting crosswind. Get the doctor into Gannet before the squall closes it.' },
 ];
 
 export class Screens {
@@ -40,7 +41,7 @@ export class Screens {
       if (code === 'ArrowDown' || code === 'KeyS') this.highlight(this.selected + 1);
       if (code === 'ArrowUp' || code === 'KeyW') this.highlight(this.selected - 1);
       if (code === 'Enter' || code === 'Space') this.onPick(MISSIONS[this.selected].key);
-      if (/^Digit[1-4]$/.test(code)) this.onPick(MISSIONS[Number(code.slice(5)) - 1].key);
+      if (/^Digit[1-5]$/.test(code)) this.onPick(MISSIONS[Number(code.slice(5)) - 1].key);
       return true;
     }
     if (!this.debrief.hidden) {

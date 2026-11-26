@@ -39,6 +39,37 @@ function runwayTexture(strip) {
   return tex;
 }
 
+const glowMaterials = new Map();
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.25, 'rgba(255,255,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+// A soft halo around a lamp; one shared material per colour.
+function glow(color, size) {
+  if (!glowMaterials.has(color)) {
+    if (!glowMaterials.tex) glowMaterials.tex = glowTexture();
+    glowMaterials.set(color, new THREE.SpriteMaterial({ map: glowMaterials.tex, color, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+  }
+  const s = new THREE.Sprite(glowMaterials.get(color));
+  s.scale.setScalar(size);
+  return s;
+}
+
+// Runway lights burn brighter as the light fails.
+export function setLampGlow(level) {
+  for (const [key, mat] of glowMaterials) if (key !== 'tex') mat.opacity = level;
+}
+
 function hangar() {
   const g = new THREE.Group();
   const walls = new THREE.Mesh(new THREE.BoxGeometry(34, 12, 26), new THREE.MeshLambertMaterial({ color: '#b8b2a4' }));
@@ -117,6 +148,7 @@ export function buildAirfields(heightfield) {
       for (const side of [-1, 1]) {
         const lamp = new THREE.Mesh(lampGeo, white);
         lamp.position.set(side * (strip.width / 2 + 2), 0.6, a);
+        lamp.add(glow('#fff1c2', 7));
         pad.add(lamp);
       }
     }
@@ -125,6 +157,8 @@ export function buildAirfields(heightfield) {
       g1.position.set(x, 0.6, strip.length / 2 + 3);
       const r1 = new THREE.Mesh(lampGeo, red);
       r1.position.set(x, 0.6, -strip.length / 2 - 3);
+      g1.add(glow('#6dff8f', 6));
+      r1.add(glow('#ff5a40', 6));
       pad.add(g1, r1);
     }
     // Approach-slope lights: four lamps left of the touchdown zone.

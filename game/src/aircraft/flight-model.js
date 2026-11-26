@@ -27,6 +27,7 @@ const tmpE = new THREE.Euler();
 const AXIS_X = new THREE.Vector3(1, 0, 0);
 const AXIS_Y = new THREE.Vector3(0, 1, 0);
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
+const NO_WIND = new THREE.Vector3();
 
 export class Plane {
   constructor() {
@@ -44,6 +45,7 @@ export class Plane {
     this.onGround = false;
     this.stalled = false;
     this.alpha = 0;
+    this.airspeed = 0;
     this.gLoad = 1;
     this.forward = new THREE.Vector3();
     this.up = new THREE.Vector3();
@@ -109,17 +111,20 @@ export class Plane {
     return this.vel.y;
   }
 
-  // One physics step. input: pitch, roll, yaw in -1..1.
-  step(dt, input, groundHeight) {
+  // One physics step. input: pitch, roll, yaw in -1..1; wind in m/s (world frame).
+  step(dt, input, groundHeight, wind = NO_WIND) {
     this.axes();
-    const speed = this.speed;
+    // On the wheels the tyres hold the plane; in the air it moves with the air mass.
+    const air = this.onGround ? this.vel.clone().sub(wind.clone().multiplyScalar(0.5)) : this.vel.clone().sub(wind);
+    const speed = air.length();
+    this.airspeed = speed;
     const engineOk = this.fuel > 0 ? 1 - Math.max(0, this.damage - 40) / 120 : 0;
     this.rpm += ((this.throttle * engineOk + 0.12 * (this.fuel > 0 ? 1 : 0)) - this.rpm) * Math.min(1, dt * 1.6);
 
     // Airflow in the body frame.
-    const vf = this.vel.dot(this.forward);
-    const vu = this.vel.dot(this.up);
-    const vr = this.vel.dot(this.right);
+    const vf = air.dot(this.forward);
+    const vu = air.dot(this.up);
+    const vr = air.dot(this.right);
     this.alpha = speed > 2 ? Math.atan2(-vu, Math.max(0.1, vf)) : 0;
     const beta = speed > 2 ? Math.atan2(vr, Math.max(0.1, vf)) : 0;
 
@@ -131,7 +136,7 @@ export class Plane {
     const q = 0.5 * RHO * speed * speed;
     const force = new THREE.Vector3();
     if (speed > 0.5) {
-      const vdir = this.vel.clone().divideScalar(speed);
+      const vdir = air.clone().divideScalar(speed);
       const liftDir = this.right.clone().cross(vdir).normalize();
       force.addScaledVector(liftDir, q * AIRFRAME.wingArea * cl);
       const cd = AIRFRAME.cd0 + AIRFRAME.induced * cl * cl + this.flaps * AIRFRAME.flapDrag + this.damage * 0.0003;

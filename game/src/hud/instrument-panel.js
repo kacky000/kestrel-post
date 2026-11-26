@@ -75,7 +75,7 @@ function airspeedGauge(g, x, y, r, plane) {
   arc(140, 178, '#ffd23f');
   arc(178, 180, '#ff3a2a');
   ticks(g, x, y, r, from, from + span, 18, { every: 3, text: (i) => String(i * 10) });
-  needle(g, x, y, r, from + (Math.min(180, toKnots(plane.speed)) / 180) * span);
+  needle(g, x, y, r, from + (Math.min(180, toKnots(plane.airspeed || plane.speed)) / 180) * span);
 }
 
 function attitudeGauge(g, x, y, r, plane) {
