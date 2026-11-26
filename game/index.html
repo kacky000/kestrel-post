@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Post — Saltwind Isles Air Mail</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="world"></canvas>
+  <canvas id="hud"></canvas>
+
+  <section id="title-screen">
+    <div class="brand">
+      <div class="kicker">SALTWIND ISLES AIR MAIL</div>
+      <h1>KESTREL POST</h1>
+      <p class="tag">One bush plane, two grass-edged strips, a ridge full of huts that need their post.</p>
+    </div>
+    <div id="mission-list"></div>
+    <div class="keys">
+      <b>W/S</b> pitch · <b>A/D</b> roll · <b>Q/E</b> rudder · <b>Shift/Ctrl</b> or wheel throttle · <b>G</b> flaps · <b>B</b> brakes ·
+      <b>Space</b> drop crate · <b>C</b> cockpit/chase · <b>Esc</b> pause · <b>M</b> mute · drag the mouse for a virtual stick
+    </div>
+  </section>
+
+  <section id="pause-screen" hidden>
+    <h2>PAUSED</h2>
+    <p>Esc to fly on</p>
+  </section>
+
+  <section id="debrief-screen" hidden>
+    <div id="debrief-kicker" class="kicker"></div>
+    <h2 id="debrief-headline"></h2>
+    <table><tbody id="debrief-rows"></tbody></table>
+    <div id="debrief-score" class="score"></div>
+    <div class="buttons">
+      <button id="debrief-retry">Fly again (Enter)</button>
+      <button id="debrief-menu">Missions (Esc)</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
